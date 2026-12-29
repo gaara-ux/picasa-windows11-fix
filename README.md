@@ -13,7 +13,7 @@ Get `Correctif-Picasa.zip` from the [latest release](../../releases/latest).
 2. Extract the whole folder, then double-click **Correctif-Picasa.cmd**.
 3. Tick what you want, then **Apply choices**. **Undo everything** puts the old settings back.
 
-The window is in French or English, following Windows. The files are plain, readable scripts and are **not signed**, so Windows may show a warning.
+The window is in French or English, following Windows (set `NEXIO_LANGUE=en` or `fr` to force it). The files are plain, readable scripts and are **not signed**, so Windows may show a warning.
 
 ## What it does
 

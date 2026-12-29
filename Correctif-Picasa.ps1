@@ -10,7 +10,8 @@ $profil = 'picasa-3.9'
 if ($Appliquer) { Install-NLCorrectif $profil; return }
 if ($Annuler) { Restore-NLCorrectif $profil; return }
 
-$fr = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr'
+# Même choix que le module : NEXIO_LANGUE (fr ou en), sinon la langue de Windows.
+$fr = if ($env:NEXIO_LANGUE) { $env:NEXIO_LANGUE -eq 'fr' } else { $PSUICulture -like 'fr*' }
 function T($f, $e) { if ($fr) { $f } else { $e } }
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
