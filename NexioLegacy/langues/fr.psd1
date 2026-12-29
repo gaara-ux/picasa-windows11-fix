@@ -34,4 +34,5 @@
     'picasa.menuphotos' = 'Photos : ajouter « Ouvrir dans Picasa » au clic droit.'
     'picasa.menu' = 'Ouvrir dans Picasa'
     'avert.menuphotos' = "Votre logiciel de photos par défaut ne change pas."
+    'sauvegarde.refusee' = 'Sauvegarde inattendue pour « {0} » : valeur ignorée.'
 }

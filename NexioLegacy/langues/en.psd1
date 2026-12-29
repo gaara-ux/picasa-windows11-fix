@@ -34,4 +34,5 @@
     'picasa.menuphotos' = 'Photos: add "Open in Picasa" to the right-click menu.'
     'picasa.menu' = 'Open in Picasa'
     'avert.menuphotos' = 'Your default photo app does not change.'
+    'sauvegarde.refusee' = 'Unexpected backup for "{0}": value ignored.'
 }

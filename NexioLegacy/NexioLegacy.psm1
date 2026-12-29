@@ -236,6 +236,24 @@ function Install-NLCorrectif {
     Write-NLSauvegarde $p.Id $sauv
 }
 
+function Test-NLTrace {
+    param([hashtable]$Profil, $Correctif, [hashtable]$Trace)
+    if (-not $Correctif) { return $false }
+    if ($Correctif.ContainsKey('ImprimanteParDefaut')) {
+        return ($Trace.Cle -eq 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' -and $Trace.Nom -eq 'Device' -and -not $Trace.CleCreee)
+    }
+    # Le logiciel a pu être désinstallé entre-temps : la couche de compatibilité se reconnaît à sa clé.
+    if ($Correctif.ContainsKey('CoucheCompat')) {
+        return ($Trace.Cle -eq 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers')
+    }
+    foreach ($a in @($Correctif.Registre)) {
+        if ($a.Cle -eq $Trace.Cle -and $a.Nom -eq $Trace.Nom) {
+            return (-not $Trace.CleCreee -or ($a.Cle -replace '^HK(CU|LM):\\', '').StartsWith($Trace.CleCreee, 'OrdinalIgnoreCase'))
+        }
+    }
+    return $false
+}
+
 function Restore-NLCorrectif {
     <# Remet exactement les anciennes valeurs (tous les correctifs, ou ceux nommés). #>
     param([Parameter(Mandatory)][string]$Profil, [string[]]$Correctif)
@@ -251,9 +269,11 @@ function Restore-NLCorrectif {
         foreach ($t in $traces) {
             $h = @{}; foreach ($pr in $t.PSObject.Properties) { $h[$pr.Name] = $pr.Value }
             if ($h.ContainsKey('Avant')) { $av = @{}; foreach ($pr in $h.Avant.PSObject.Properties) { $av[$pr.Name] = $pr.Value }; $h.Avant = $av }
+            # La sauvegarde est modifiable par l'utilisateur : on ne remet que des valeurs du profil.
+            if ($h.Sorte -eq 'registre' -and -not (Test-NLTrace $p $c $h)) { Write-Warning (Get-NLTexte 'sauvegarde.refusee' $id); continue }
             switch ($h.Sorte) {
                 'registre' { Restore-NLValeur $h }
-                'parefeu'  { Remove-NetFirewallRule -Group $h.Groupe -ErrorAction SilentlyContinue }
+                'parefeu'  { Remove-NetFirewallRule -Group "Nexio Legacy $($p.Id)" -ErrorAction SilentlyContinue }
             }
         }
         $sauv.Remove($id)
