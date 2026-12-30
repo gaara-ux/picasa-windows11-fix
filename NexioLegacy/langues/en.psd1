@@ -35,4 +35,21 @@
     'picasa.menu' = 'Open in Picasa'
     'avert.menuphotos' = 'Your default photo app does not change.'
     'sauvegarde.refusee' = 'Unexpected backup for "{0}": value ignored.'
+    'portable.existe' = "This folder already exists, nothing was changed: {0}"
+    'portable.dedans' = "Choose a folder outside Picasa's own folder."
+    'portable.place' = "Not enough space: about {0} MB needed."
+    'portable.copie' = "Copying (about {0} MB). Please wait..."
+    'portable.sombre' = "Black look applied to the copy."
+    'portable.sombre.non' = "The black look does not work with this Picasa version ({0}). The copy keeps its original look."
+    'portable.pret' = "Portable version ready: {0}"
+    'portable.note' = @'
+PICASA PORTABLE
+
+Open "Picasa portable.exe". Keep the whole folder together.
+Your photos stay where they are; this folder only holds the program and its database.
+Picasa preferences stay in Windows: on another PC you will have to set them again.
+To remove it: close Picasa, then delete this folder.
+
+Copy made from your own Picasa, for your own use. Do not distribute it: Picasa belongs to Google.
+'@
 }

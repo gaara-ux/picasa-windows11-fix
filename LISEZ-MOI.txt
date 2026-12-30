@@ -1,23 +1,29 @@
-CORRECTIF PICASA 3.9 POUR WINDOWS 11 (Nexio)
+CORRECTIF PICASA 3.9 POUR WINDOWS 10 ET 11 (Nexio)
 
 1. Installez Picasa 3.9 (il n'est pas fourni ici).
 2. Décompressez tout le dossier, puis double-cliquez sur Correctif-Picasa.cmd.
 3. Cochez ce que vous voulez, puis « Appliquer les choix ».
 
 Pour revenir en arrière : « Tout annuler ». Gardez ce dossier pour pouvoir le faire.
-Vos photos et les fichiers de Picasa ne sont jamais modifiés.
+Vos photos et le Picasa installé ne sont jamais modifiés.
+Version portable (facultative) : une copie à part, avec sa propre base et, au choix,
+une apparence noire. Pour l'enlever, supprimez son dossier et son icône.
+Essayé sur Windows 11 seulement ; pas encore sur Windows 10.
 Ce correctif ne ramène pas le compte Google ni les albums en ligne.
 MP4 : installez d'abord LAV Filters (logiciel libre, version 32 bits).
 
 ------------------------------------------------------------------
-PICASA 3.9 FIX FOR WINDOWS 11 (Nexio)
+PICASA 3.9 FIX FOR WINDOWS 10 AND 11 (Nexio)
 
 1. Install Picasa 3.9 (not included).
 2. Extract the whole folder, then double-click Correctif-Picasa.cmd.
 3. Tick what you want, then "Apply choices".
 
 To go back: "Undo everything". Keep this folder so you can do it.
-Your photos and Picasa's own files are never modified.
+Your photos and the installed Picasa are never modified.
+Portable version (optional): a separate copy with its own database and, if you want,
+a black look. To remove it, delete its folder and its icon.
+Tested on Windows 11 only; not on Windows 10 yet.
 Google sign-in and online albums do not come back.
 MP4: install LAV Filters first (free software, 32-bit version).
 

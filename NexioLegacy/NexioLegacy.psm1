@@ -2,7 +2,8 @@
 # Principe : un profil (profils\*.psd1) décrit des réglages Windows documentés
 # (registre, pare-feu, couches de compatibilité). Le moteur sauvegarde chaque ancienne
 # valeur avant de la changer et sait tout remettre exactement comme avant.
-# Il ne modifie jamais les fichiers du logiciel et ne touche pas aux photos.
+# Il ne modifie jamais les fichiers du logiciel installé et ne touche pas aux photos.
+# La version portable (facultative) est une copie à part ; l'apparence noire ne change que cette copie.
 
 Set-StrictMode -Version 2.0
 $script:Racine = $PSScriptRoot
@@ -315,4 +316,56 @@ function Convert-NLImages {
     }
 }
 
-Export-ModuleMember -Function Get-NLEtat, Install-NLCorrectif, Restore-NLCorrectif, Convert-NLImages
+function New-NLPortable {
+    <# Copie le logiciel installé dans un nouveau dossier, avec sa propre base de photos.
+       -Sombre : apparence noire, dans la copie seulement. -Bibliotheque : recopie la base actuelle. #>
+    param([Parameter(Mandatory)][string]$Profil, [Parameter(Mandatory)][string]$Dossier, [switch]$Sombre, [switch]$Bibliotheque, [string]$Icone)
+    $ErrorActionPreference = 'Stop'
+    $p = Get-NLProfil $Profil
+    if (-not $p.Dossier) { throw (Get-NLTexte 'appli.introuvable' $p.Nom) }
+    $cible = [IO.Path]::GetFullPath((Join-Path $Dossier 'Picasa portable'))
+    if (Test-Path -LiteralPath $cible) { throw (Get-NLTexte 'portable.existe' $cible) }
+    $racine = $p.Dossier.TrimEnd('\') + '\'
+    if (($cible + '\').StartsWith($racine, 'OrdinalIgnoreCase')) { throw (Get-NLTexte 'portable.dedans') }
+    $base = $env:LOCALAPPDATA
+    $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Google\Picasa\Picasa2\Preferences')
+    if ($k) { $v = $k.GetValue('AppLocalDataPath'); $k.Close(); if ($v) { $base = $v } }
+    $bases = @(); if ($Bibliotheque) { $bases = @('Picasa2', 'Picasa2Albums' | ForEach-Object { Join-Path $base "Google\$_" } | Where-Object { Test-Path -LiteralPath $_ }) }
+    $octets = 0L; foreach ($d in @($p.Dossier) + $bases) { $m = Get-ChildItem -LiteralPath $d -Recurse -File -Force | Measure-Object Length -Sum; if ($m.Count) { $octets += [long]$m.Sum } }
+    $libre = ([IO.DriveInfo][IO.Path]::GetPathRoot($cible)).AvailableFreeSpace
+    if ($libre -lt $octets + 200MB) { throw (Get-NLTexte 'portable.place' ([math]::Ceiling(($octets + 200MB) / 1MB))) }
+    [void](New-Item -ItemType Directory -Path $cible)
+    try {
+        Write-Host (Get-NLTexte 'portable.copie' ([math]::Ceiling($octets / 1MB)))
+        $prog = Join-Path $cible 'Picasa3'; $donnees = Join-Path $cible 'Donnees\Google'
+        Copy-Item -LiteralPath $p.Dossier -Destination $prog -Recurse -Force
+        [void](New-Item -ItemType Directory -Path $donnees -Force)
+        foreach ($d in $bases) { Copy-Item -LiteralPath $d -Destination $donnees -Recurse -Force }
+        if ($Sombre) {
+            # Tout est calculé avant d'écrire : une version inconnue de Picasa garde son apparence d'origine.
+            try {
+                if (-not ('NexioPicasaSombre' -as [type])) { Add-Type -Path (Join-Path $script:Racine 'portable\Sombre.cs') }
+                $f = @{ Programme = 'Picasa3.exe'; Images = 'runtime\respack.yt'; Constantes = 'runtime\constants.ui' }
+                $neuf = @{}
+                foreach ($n in $f.Keys) { $neuf[$n] = [NexioPicasaSombre]::$n([IO.File]::ReadAllBytes((Join-Path $prog $f[$n]))) }
+                foreach ($n in $f.Keys) { [IO.File]::WriteAllBytes((Join-Path $prog $f[$n]), $neuf[$n]) }
+                Write-Host (Get-NLTexte 'portable.sombre')
+            } catch { Write-Warning (Get-NLTexte 'portable.sombre.non' $_.Exception.Message) }
+        }
+        $o = New-Object CodeDom.Compiler.CompilerParameters
+        $o.GenerateExecutable = $true; $o.OutputAssembly = Join-Path $cible 'Picasa portable.exe'
+        $o.CompilerOptions = '/target:winexe /optimize' + $(if ($Icone) { " /win32icon:`"$Icone`"" })
+        [void]$o.ReferencedAssemblies.AddRange([string[]]('System.dll', 'System.Windows.Forms.dll'))
+        $r = (New-Object Microsoft.CSharp.CSharpCodeProvider).CompileAssemblyFromFile($o, [string[]](Join-Path $script:Racine 'portable\Lanceur.cs'))
+        if ($r.Errors.HasErrors) { throw "$($r.Errors[0])" }
+        [IO.File]::WriteAllText((Join-Path $cible 'LISEZ-MOI.txt'), (Get-NLTexte 'portable.note'), [Text.Encoding]::UTF8)
+        Write-Host (Get-NLTexte 'portable.pret' $cible)
+        return $cible
+    } catch {
+        # Seulement le dossier que cette commande vient de créer.
+        Remove-Item -LiteralPath $cible -Recurse -Force -ErrorAction SilentlyContinue
+        throw
+    }
+}
+
+Export-ModuleMember -Function New-NLPortable, Get-NLEtat, Install-NLCorrectif, Restore-NLCorrectif, Convert-NLImages

@@ -35,4 +35,21 @@
     'picasa.menu' = 'Ouvrir dans Picasa'
     'avert.menuphotos' = "Votre logiciel de photos par défaut ne change pas."
     'sauvegarde.refusee' = 'Sauvegarde inattendue pour « {0} » : valeur ignorée.'
+    'portable.existe' = "Ce dossier existe déjà, rien n'a été changé : {0}"
+    'portable.dedans' = "Choisissez un dossier en dehors de celui de Picasa."
+    'portable.place' = "Pas assez de place : il faut environ {0} Mo."
+    'portable.copie' = "Copie en cours (environ {0} Mo). Patientez..."
+    'portable.sombre' = "Apparence noire appliquée à la copie."
+    'portable.sombre.non' = "Apparence noire impossible avec cette version de Picasa ({0}). La copie garde son apparence d'origine."
+    'portable.pret' = "Version portable prête : {0}"
+    'portable.note' = @'
+PICASA PORTABLE
+
+Ouvrez « Picasa portable.exe ». Gardez tout le dossier ensemble.
+Vos photos restent où elles sont ; ce dossier contient seulement le programme et sa base.
+Les préférences de Picasa restent dans Windows : sur un autre PC, il faudra les refaire.
+Pour l'enlever : fermez Picasa, puis supprimez ce dossier.
+
+Copie faite à partir de votre Picasa, pour votre usage. Ne la distribuez pas : Picasa appartient à Google.
+'@
 }
